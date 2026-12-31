@@ -1,0 +1,95 @@
+:root,
+[data-theme="oat"] {
+  /* Backgrounds */
+  --bg-oat: #faf6f0;
+  --bg-parchment: #f5efe6;
+  --bg-cloud: #fffdfa;
+
+  /* Borders & Shadows */
+  --border-soft: #e8dfd3;
+  --border-strong: #d6c8b7;
+  --shadow-plush: rgba(74, 64, 58, 0.08);
+  --shadow-plush-lg: rgba(74, 64, 58, 0.14);
+
+  /* Accents */
+  --accent-matcha: #9eb89c;
+  --accent-matcha-dark: #829e80;
+  --accent-matcha-soft: #eaf1e9;
+  --accent-butter: #f0d39a;
+  --accent-butter-dark: #d9b875;
+  --accent-butter-soft: #fbf3e1;
+  --accent-blush: #efc8c5;
+  --accent-blush-dark: #d7a5a1;
+  --accent-blush-soft: #faeae8;
+  --accent-lavender: #d6cfe8;
+  --accent-sky: #c9dce8;
+
+  /* Typography */
+  --ink-cocoa: #4a403a;
+  --ink-muted: #8c7e74;
+  --ink-on-accent: #ffffff;
+
+  /* Mascot */
+  --goat-fur: #fffbf5;
+  --goat-fur-shadow: #efe5d8;
+  --goat-hoof: #c7b5a3;
+  --goat-cheek: #efc8c5;
+  --goat-outline: #6b5c52;
+  --blanket-tint: #f0e6d8;
+
+  /* Paper lines */
+  --paper-dot: rgba(140, 126, 116, 0.28);
+  --paper-rule: rgba(158, 184, 156, 0.28);
+
+  /* Fonts */
+  --font-ui: "Nunito", ui-rounded, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "Fira Code", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Radii */
+  --radius-card: 24px;
+  --radius-sheet: 28px;
+  --radius-sm: 14px;
+  --radius-pill: 999px;
+
+  color-scheme: light;
+}
+
+/* Cozy Night Lamp dark mode */
+[data-theme="night"] {
+  --bg-oat: #1e1a17;
+  --bg-parchment: #26211d;
+  --bg-cloud: #2f2823;
+
+  --border-soft: #433a33;
+  --border-strong: #574c43;
+  --shadow-plush: rgba(0, 0, 0, 0.34);
+  --shadow-plush-lg: rgba(0, 0, 0, 0.48);
+
+  --accent-matcha: #7fa07d;
+  --accent-matcha-dark: #5f7e5d;
+  --accent-matcha-soft: #293528;
+  --accent-butter: #d8b572;
+  --accent-butter-dark: #ad8d4e;
+  --accent-butter-soft: #3a301e;
+  --accent-blush: #d19b97;
+  --accent-blush-dark: #a6716d;
+  --accent-blush-soft: #3a2726;
+  --accent-lavender: #403a52;
+  --accent-sky: #2d3e49;
+
+  --ink-cocoa: #f3ece3;
+  --ink-muted: #b6a89c;
+  --ink-on-accent: #1b1714;
+
+  --goat-fur: #f4ece0;
+  --goat-fur-shadow: #d8cbb8;
+  --goat-hoof: #a89380;
+  --goat-cheek: #e2a7a3;
+  --goat-outline: #4a3f38;
+  --blanket-tint: #39312b;
+
+  --paper-dot: rgba(243, 236, 227, 0.14);
+  --paper-rule: rgba(127, 160, 125, 0.22);
+
+  color-scheme: dark;
+}
