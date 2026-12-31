@@ -1,0 +1,53 @@
+{
+  "name": "Baby Goat Files",
+  "short_name": "Baby Goat",
+  "description": "Cozy offline-first mobile file workbench for text, markdown, JSON, CSV, PDF, DOCX, spreadsheets, EPUB, ZIP, and offline image OCR.",
+  "start_url": "/baby-goat-files/",
+  "scope": "/baby-goat-files/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#FAF6F0",
+  "background_color": "#FAF6F0",
+  "icons": [
+    {
+      "src": "/baby-goat-files/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/baby-goat-files/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/baby-goat-files/icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "share_target": {
+    "action": "/baby-goat-files/share-target",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "file",
+          "accept": [
+            "text/*",
+            "application/json",
+            "application/pdf",
+            "application/zip",
+            "application/epub+zip",
+            "image/*",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#FAF6F0" />
+  <ellipse cx="256" cy="368" rx="176" ry="52" fill="#F0E6D8" />
+  <!-- Floppy ears -->
+  <path d="M138 232c-46-6-68 18-62 42 6 20 42 22 68-2" fill="#FFFBF5" stroke="#6B5C52" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M124 246c-26-2-36 12-30 24 6 10 22 8 36-6" fill="#EFC8C5" />
+  <path d="M374 232c46-6 68 18 62 42-6 20-42 22-68-2" fill="#FFFBF5" stroke="#6B5C52" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M388 246c26-2 36 12 30 24-6 10-22 8-36-6" fill="#EFC8C5" />
+  <!-- Stubby horns -->
+  <path d="M204 166c-6-32 10-50 26-44 10 4 10 26 2 44" fill="#F0D39A" stroke="#6B5C52" stroke-width="12" stroke-linecap="round" />
+  <path d="M308 166c6-32-10-50-26-44-10 4-10 26-2 44" fill="#F0D39A" stroke="#6B5C52" stroke-width="12" stroke-linecap="round" />
+  <!-- Head -->
+  <ellipse cx="256" cy="256" rx="122" ry="104" fill="#FFFBF5" stroke="#6B5C52" stroke-width="14" />
+  <!-- Forehead tuft -->
+  <path d="M224 162c12-22 28-22 36-2 10-20 30-14 30 10" fill="#FFFBF5" stroke="#6B5C52" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Cheeks -->
+  <ellipse cx="182" cy="278" rx="22" ry="14" fill="#EFC8C5" opacity="0.8" />
+  <ellipse cx="330" cy="278" rx="22" ry="14" fill="#EFC8C5" opacity="0.8" />
+  <!-- Eyes -->
+  <circle cx="208" cy="248" r="14" fill="#6B5C52" />
+  <circle cx="304" cy="248" r="14" fill="#6B5C52" />
+  <circle cx="203" cy="243" r="5" fill="#FFFFFF" />
+  <circle cx="299" cy="243" r="5" fill="#FFFFFF" />
+  <!-- Nose & smile -->
+  <path d="M242 286c0-8 28-8 28 0 0 10-9 16-14 16s-14-6-14-16z" fill="#EFC8C5" stroke="#6B5C52" stroke-width="9" />
+  <path d="M256 302v8m-20 2c8 10 15 10 20 0 5 10 12 10 20 0" stroke="#6B5C52" stroke-width="10" stroke-linecap="round" fill="none" />
+</svg>
