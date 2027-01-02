@@ -1,5 +1,5 @@
 const BASE = '/baby-goat-files/';
-const SHELL_CACHE = 'bgf-shell-v1';
+const SHELL_CACHE = 'bgf-shell-v2';
 const VENDOR_CACHE = 'bgf-vendor-v1';
 const OCR_CACHE = 'bgf-ocr-v1';
 const SHARE_CACHE = 'bgf-share-target';
@@ -12,6 +12,7 @@ const PRECACHE_URLS = [
   `${BASE}icons/goat-icon.svg`,
   `${BASE}icons/icon-192.png`,
   `${BASE}icons/icon-512.png`,
+  `${BASE}icons/icon-maskable.png`,
 ];
 
 self.addEventListener('install', (event) => {
@@ -97,7 +98,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. App Shell: Cache-First with network fallback
+  // 4. Navigation requests: Network-first with cached shell fallback for fresh deploys & offline reliability
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res.ok && url.pathname === BASE) {
+            const copy = res.clone();
+            caches.open(SHELL_CACHE).then((c) => c.put(`${BASE}index.html`, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(`${BASE}index.html`).then((r) => r || caches.match(BASE)))
+    );
+    return;
+  }
+
+  // 5. App Shell assets: Cache-First with network fallback
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;

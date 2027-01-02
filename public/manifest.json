@@ -1,7 +1,9 @@
 {
   "name": "Baby Goat Files",
   "short_name": "Baby Goat",
+  "id": "/baby-goat-files/",
   "description": "Cozy offline-first mobile file workbench for text, markdown, JSON, CSV, PDF, DOCX, spreadsheets, EPUB, ZIP, and offline image OCR.",
+  "categories": ["productivity", "utilities"],
   "start_url": "/baby-goat-files/",
   "scope": "/baby-goat-files/",
   "display": "standalone",

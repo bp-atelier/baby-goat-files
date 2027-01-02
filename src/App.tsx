@@ -18,6 +18,12 @@ import {
   type NewFileTemplate,
 } from './utils/formats.ts';
 import { gentleTap } from './utils/haptics.ts';
+import {
+  APP_VERSION,
+  isIosDevice,
+  isStandaloneMode,
+  type BeforeInstallPromptEvent,
+} from './utils/pwa.ts';
 import { shareOrDownloadFile } from './utils/share.ts';
 import {
   clearAllDrafts,
@@ -70,6 +76,10 @@ export function App() {
   const [active, setActive] = useState<ActiveFile | null>(null);
   const [recent, setRecent] = useState<DraftSummary[]>([]);
   const [showNewSheet, setShowNewSheet] = useState(false);
+  const [showAboutSheet, setShowAboutSheet] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isInstalled, setIsInstalled] = useState<boolean>(() => isStandaloneMode());
+  const [swReady, setSwReady] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [toast, setToast] = useState<{ msg: string; showGoat?: boolean } | null>(null);
   const [justSaved, setJustSaved] = useState(false);
@@ -77,12 +87,146 @@ export function App() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const saveTimerRef = useRef<number | null>(null);
+  const isIos = isIosDevice();
 
   const notify = useCallback((msg: string, showGoat = false) => {
     setToast({ msg, showGoat });
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
   }, []);
+
+  // History-backed navigation so the phone Back button closes sheets/files first
+  // and exits the app cleanly when pressed from the Home screen.
+  const pushFileHistory = useCallback(() => {
+    const state = window.history.state as { bgfView?: string; bgfSheet?: string } | null;
+    if (state?.bgfSheet) {
+      window.history.replaceState({ bgfView: 'file' }, '');
+    } else if (state?.bgfView !== 'file') {
+      window.history.pushState({ bgfView: 'file' }, '');
+    }
+  }, []);
+
+  const openSheet = useCallback(
+    (sheet: 'new' | 'about') => {
+      const state = window.history.state as { bgfView?: string; bgfSheet?: string } | null;
+      const baseView = state?.bgfView === 'file' || active ? 'file' : 'home';
+      if (state?.bgfSheet) {
+        window.history.replaceState({ bgfView: baseView, bgfSheet: sheet }, '');
+      } else {
+        window.history.pushState({ bgfView: baseView, bgfSheet: sheet }, '');
+      }
+      setShowNewSheet(sheet === 'new');
+      setShowAboutSheet(sheet === 'about');
+    },
+    [active]
+  );
+
+  const closeSheet = useCallback(() => {
+    const state = window.history.state as { bgfSheet?: string } | null;
+    if (state?.bgfSheet) {
+      window.history.back();
+    } else {
+      setShowNewSheet(false);
+      setShowAboutSheet(false);
+    }
+  }, []);
+
+  const goHome = useCallback(() => {
+    gentleTap();
+    const state = window.history.state as { bgfView?: string; bgfSheet?: string } | null;
+    if (state?.bgfSheet) {
+      window.history.replaceState({ bgfView: 'home' }, '');
+      setShowNewSheet(false);
+      setShowAboutSheet(false);
+      setActive(null);
+    } else if (state?.bgfView === 'file') {
+      window.history.back();
+    } else {
+      setShowNewSheet(false);
+      setShowAboutSheet(false);
+      setActive(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = (e: PopStateEvent) => {
+      const state = e.state as { bgfView?: string; bgfSheet?: string } | null;
+      setShowNewSheet(state?.bgfSheet === 'new');
+      setShowAboutSheet(state?.bgfSheet === 'about');
+      if (state?.bgfView !== 'file') {
+        setActive(null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  // Close open sheets with Escape on desktop keyboards
+  useEffect(() => {
+    if (!showNewSheet && !showAboutSheet) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeSheet();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showNewSheet, showAboutSheet, closeSheet]);
+
+  // Capture PWA install prompt & track installed/standalone state
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onAppInstalled = () => {
+      setIsInstalled(true);
+      setInstallPrompt(null);
+      notify('Baby Goat Files installed!', true);
+    };
+    const mq =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(display-mode: standalone)')
+        : null;
+    const onDisplayModeChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setIsInstalled(true);
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    mq?.addEventListener?.('change', onDisplayModeChange);
+
+    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+      navigator.serviceWorker.ready
+        .then(() => setSwReady(true))
+        .catch(() => {
+          // Ignore in restricted preview contexts
+        });
+    }
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+      mq?.removeEventListener?.('change', onDisplayModeChange);
+    };
+  }, [notify]);
+
+  const handleInstallClick = async () => {
+    gentleTap();
+    if (!installPrompt) return;
+    try {
+      await installPrompt.prompt();
+      const { outcome } = await installPrompt.userChoice;
+      if (outcome === 'accepted') {
+        setIsInstalled(true);
+        notify('Installing Baby Goat Files…', true);
+      }
+    } catch {
+      notify('Install prompt was dismissed.');
+    } finally {
+      setInstallPrompt(null);
+    }
+  };
 
   // Apply theme attribute & mobile theme-color
   useEffect(() => {
@@ -129,6 +273,7 @@ export function App() {
           blob: null,
           info,
         };
+        pushFileHistory();
         setActive(next);
         try {
           await saveDraft({
@@ -157,6 +302,7 @@ export function App() {
         blob: file,
         info,
       };
+      pushFileHistory();
       setActive(next);
       try {
         await saveDraft({
@@ -173,7 +319,7 @@ export function App() {
         // Non-fatal if file is too large for IndexedDB quota
       }
     },
-    [refreshRecent]
+    [refreshRecent, pushFileHistory]
   );
 
   // Pick up Android Web Share Target file stashed by Service Worker
@@ -228,6 +374,7 @@ export function App() {
       blob: null,
       info,
     };
+    pushFileHistory();
     setActive(next);
     try {
       await saveDraft({
@@ -255,6 +402,7 @@ export function App() {
         return;
       }
       const info = classifyFile(draft.name, draft.mime);
+      pushFileHistory();
       setActive({
         id: draft.id,
         name: draft.name,
@@ -390,10 +538,7 @@ export function App() {
           type="button"
           id="btn-home-brand"
           class="brand-btn"
-          onClick={() => {
-            gentleTap();
-            setActive(null);
-          }}
+          onClick={goHome}
         >
           <span class="brand-dot" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 180 156" fill="none">
@@ -423,6 +568,24 @@ export function App() {
             {theme === 'oat' ? 'Night Lamp' : 'Warm Oat'}
           </button>
 
+          <button
+            type="button"
+            id="btn-about"
+            class="btn-squish btn-secondary btn-icon btn-tiny"
+            onClick={() => {
+              gentleTap();
+              openSheet('about');
+            }}
+            aria-label="About Baby Goat Files"
+            title="About"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5" />
+              <line x1="12" y1="11" x2="12" y2="16.5" />
+              <circle cx="12" cy="7.6" r="0.9" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+
           {active && (
             <button
               type="button"
@@ -430,7 +593,7 @@ export function App() {
               class="btn-squish btn-butter btn-sm"
               onClick={() => {
                 gentleTap();
-                setShowNewSheet(true);
+                openSheet('new');
               }}
             >
               + New
@@ -457,7 +620,7 @@ export function App() {
                 class="btn-squish btn-primary"
                 onClick={() => {
                   gentleTap();
-                  setShowNewSheet(true);
+                  openSheet('new');
                 }}
               >
                 + Create New
@@ -654,7 +817,7 @@ export function App() {
           aria-modal="true"
           aria-labelledby="new-sheet-title"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setShowNewSheet(false);
+            if (e.target === e.currentTarget) closeSheet();
           }}
         >
           <div class="sheet-card">
@@ -666,7 +829,7 @@ export function App() {
                 type="button"
                 class="btn-squish btn-secondary btn-icon btn-sm"
                 aria-label="Close"
-                onClick={() => setShowNewSheet(false)}
+                onClick={closeSheet}
               >
                 ×
               </button>
@@ -686,6 +849,111 @@ export function App() {
                 </button>
               ))}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* About & PWA Install Sheet */}
+      {showAboutSheet && (
+        <div
+          class="sheet-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="about-sheet-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeSheet();
+          }}
+        >
+          <div class="sheet-card">
+            <div class="sheet-header">
+              <h2 id="about-sheet-title" class="sheet-title">
+                About
+              </h2>
+              <button
+                type="button"
+                id="btn-close-about"
+                class="btn-squish btn-secondary btn-icon btn-sm"
+                aria-label="Close"
+                onClick={closeSheet}
+              >
+                ×
+              </button>
+            </div>
+
+            <div class="about-hero">
+              <BabyGoat state="reading" size={80} />
+              <div class="about-brand-row">
+                <h3 class="about-name">Baby Goat Files</h3>
+                <span class="badge-pill badge-butter">v{APP_VERSION}</span>
+              </div>
+              <p class="about-tagline">
+                A cozy, offline-first mobile file workbench. Zero API keys, zero servers, zero tracking — everything runs 100% locally on your device.
+              </p>
+            </div>
+
+            <div class="about-install-box" id="about-install-section">
+              {isInstalled ? (
+                <div class="about-install-status">
+                  <span class="badge-pill badge-matcha">Installed</span>
+                  <span>Running as an app on this device</span>
+                </div>
+              ) : installPrompt ? (
+                <>
+                  <button
+                    type="button"
+                    id="btn-install-app"
+                    class="btn-squish btn-primary btn-full"
+                    onClick={handleInstallClick}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 3v12" />
+                      <path d="M7 10l5 5 5-5" />
+                      <path d="M5 19h14" />
+                    </svg>
+                    <span>Install App</span>
+                  </button>
+                  <p class="about-install-hint">
+                    Add Baby Goat Files to your home screen for full-screen offline access.
+                  </p>
+                </>
+              ) : isIos ? (
+                <>
+                  <div class="about-install-status">
+                    <span class="badge-pill badge-sky">iPhone / iPad</span>
+                  </div>
+                  <p class="about-install-hint">
+                    Tap the Safari Share button and choose <strong>Add to Home Screen</strong> to install.
+                  </p>
+                </>
+              ) : (
+                <p class="about-install-hint">
+                  To install as an app, open your browser menu and choose <strong>Install app</strong> or <strong>Add to Home Screen</strong>.
+                </p>
+              )}
+            </div>
+
+            <div class="about-meta-list">
+              <div class="about-meta-row">
+                <span class="about-meta-label">Privacy</span>
+                <span class="about-meta-val">100% local · No tracking</span>
+              </div>
+              <div class="about-meta-row">
+                <span class="about-meta-label">Storage</span>
+                <span class="about-meta-val">On-device IndexedDB</span>
+              </div>
+              <div class="about-meta-row">
+                <span class="about-meta-label">Offline mode</span>
+                <span class="about-meta-val">{swReady ? 'Ready offline' : 'Preview / online'}</span>
+              </div>
+              <div class="about-meta-row">
+                <span class="about-meta-label">Saved drafts</span>
+                <span class="about-meta-val">{recent.length} on this device</span>
+              </div>
+            </div>
+
+            <p class="about-tip">
+              Tip: Swipe-down reload is disabled to protect unsaved edits. Press your phone’s Back button from a sheet or file to step back, and again from Home to close the app.
+            </p>
           </div>
         </div>
       )}
