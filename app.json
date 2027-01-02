@@ -1,0 +1,36 @@
+{
+  "slug": "baby-goat-files",
+  "name": {
+    "en": "Baby Goat Files",
+    "hi": "Baby Goat Files"
+  },
+  "version": "v1.0.0",
+  "badge": {
+    "en": "New",
+    "hi": "नया"
+  },
+  "tags": ["Offline-First", "Privacy", "Utilities", "File Viewer", "Editor", "OCR"],
+  "shortDesc": {
+    "en": "Cozy offline mobile file workbench to create, edit, preview, peek inside ZIPs, and run local OCR—zero servers, zero tracking.",
+    "hi": "एक आरामदायक ऑफ़लाइन फ़ाइल वर्कबेंच—नोट्स लिखो, PDF/DOCX/XLSX/ZIP खोलो और लोकल OCR चलाओ, बिना किसी सर्वर या ट्रैकिंग के।"
+  },
+  "releaseNotes": [
+    {
+      "version": "v1.0.0",
+      "date": "2027-01-02",
+      "notes": {
+        "en": "Initial public release with the plush Oat Milk & Night Lamp themes, 5-state BabyGoat mascot, instant text/Markdown/JSON/CSV/HTML editor, lazy-loaded PDF/DOCX/XLSX/EPUB/ZIP viewers, EXIF inspector, and offline Tesseract OCR.",
+        "hi": "पहला पब्लिक लॉन्च — वार्म ओट मिल्क और नाइट लैंप थीम, 5-स्टेट बेबी गोट मैस्कॉट, इंस्टेंट टेक्स्ट/Markdown/JSON/CSV/HTML एडिटर, लेज़ी-लोडेड PDF/DOCX/XLSX/EPUB/ZIP व्यूअर, EXIF इंस्पेक्टर और ऑफ़लाइन Tesseract OCR के साथ।"
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "text": {
+        "en": "Finally a tiny, cozy phone app that just opens .md, .json, .srt, .zip, and random orphan files without nagging me to sign in or upload anything.",
+        "hi": "आख़िरकार एक प्यारा और हल्का ऐप मिला जो बिना लॉगिन या अपलोड के .md, .json, .srt, .zip और हर अजीब फ़ाइल फ़ॉर्मेट तुरंत खोल देता है।"
+      },
+      "author": "BP Atelier"
+    }
+  ]
+}

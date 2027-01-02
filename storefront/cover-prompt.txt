@@ -1,0 +1,10 @@
+Generate a cozy, bold, minimal, high-contrast 16:9 landscape cover illustration for an offline-first plush mobile file workbench app.
+
+Art direction:
+- Background: Warm Oat Milk cream linen (#FAF6F0) softly shifting into light parchment (#F5EFE6) with ultra-subtle woven fabric texture and gentle studio sunlight shadows across the bottom edge.
+- Centerpiece motif: A charming, simplified, squishy plush-toy baby goat character with soft cream fur (#FFFDFA), tiny warm cocoa outline accents (#6B5C52), stubby rounded horns, rosy blush inner ears (#EFC8C5), and oversized cute round reading glasses, peacefully nestled on a folded warm cream linen blanket (#F0E6D8).
+- Surrounding storytelling props: Two or three soft, rounded, floating paper sheet cards and a neatly folded envelope with a tiny blush heart wax seal, accented with muted pastel sticky-tab pills in matcha green (#9EB89C), butter yellow (#F0D39A), blush pink (#EFC8C5), and soft sky blue (#C9DCE8). Subtle crisp depth and tactile squishy 3D-meets-editorial-vector illustration style.
+- Composition: Clean, balanced, thumbnail-first framing with generous breathing room and strong figure-ground contrast so the baby goat and floating sheets read clearly even when shrunk to a small storefront card.
+- Color palette strictly: Warm Oat Milk (#FAF6F0), Parchment (#F5EFE6), Cloud Cream (#FFFDFA), Matcha Green (#9EB89C / #829E80), Butter Yellow (#F0D39A), Blush Pink (#EFC8C5), Sky Blue (#C9DCE8), and Cocoa Brown (#4A403A / #6B5C52).
+- Style: Cozy modern indie app product art, tactile soft matte plush illustration with gentle shadows and warm editorial charm.
+- STRICT NEGATIVE: NO text, NO words, NO letters, NO numbers, NO watermarks, NO logos, NO garbled UI text, NO badges, NO clutter.
